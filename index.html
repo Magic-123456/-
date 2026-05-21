@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>华山劳务 · 工友小灵通</title>
+    <!-- 引入二维码库 -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #fef5e7 0%, #fff3e0 100%);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 20px 16px 40px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 48px 48px 40px 40px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.2), 0 0 0 1px rgba(255,152,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff9800, #e65100);
+            padding: 20px 24px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+        }
+        .logo {
+            width: 52px;
+            height: 52px;
+            background: white;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            letter-spacing: -0.3px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .sub {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .digital-human {
+            background: #fffaf2;
+            margin: 20px 20px 0;
+            border-radius: 40px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05), inset 0 1px 0 white;
+            border: 1px solid rgba(255,152,0,0.2);
+        }
+        .avatar-area {
+            position: relative;
+            width: 85px;
+            height: 85px;
+            flex-shrink: 0;
+        }
+        .avatar {
+            width: 100%;
+            height: 100%;
+            background: #ffb74d;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 54px;
+            box-shadow: 0 8px 14px rgba(0,0,0,0.1);
+        }
+        /* 眼睛保留但无眨眼动画 */
+        .eye-left, .eye-right {
+            position: absolute;
+            top: 28px;
+            width: 14px;
+            height: 14px;
+            background: #5d4037;
+            border-radius: 50%;
+        }
+        .eye-left { left: 18px; }
+        .eye-right { right: 18px; }
+        .mouth {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 32px;
+            height: 6px;
+            background: #bf6f00;
+            border-radius: 10px;
+            transition: height 0.08s linear;
+        }
+        .speech-bubble {
+            flex: 1;
+            background: white;
+            border-radius: 28px;
+            padding: 14px 18px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            color: #5d3a1a;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid #ffe0b5;
+            position: relative;
+        }
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            left: -12px;
+            top: 50%;
+            width: 18px;
+            height: 18px;
+            background: white;
+            transform: translateY(-50%) rotate(45deg);
+            border-left: 1px solid #ffe0b5;
+            border-bottom: 1px solid #ffe0b5;
+            border-radius: 4px;
+        }
+
+        .quick-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 20px 0;
+        }
+        .quick-buttons button {
+            flex: 1 0 auto;
+            background: white;
+            border: none;
+            padding: 10px 8px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #e65100;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+            border: 1px solid #ffd8a8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .quick-buttons button:hover {
+            background: #fff3e0;
+            transform: translateY(-2px);
+            border-color: #ff9800;
+        }
+
+        .chat-box {
+            margin: 20px 20px 0;
+            background: #fef7ef;
+            border-radius: 32px;
+            padding: 16px;
+        }
+        .chat-log {
+            height: 280px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-right: 6px;
+        }
+        .chat-log::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-log::-webkit-scrollbar-track {
+            background: #f0e2d0;
+            border-radius: 4px;
+        }
+        .chat-log::-webkit-scrollbar-thumb {
+            background: #ff9800;
+            border-radius: 4px;
+        }
+        .message {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            animation: fadeSlideUp 0.2s ease;
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .message.user {
+            align-self: flex-end;
+            background: #ff9800;
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+        .message.bot {
+            align-self: flex-start;
+            background: white;
+            color: #5d3a1a;
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            border: 1px solid #ffe0b5;
+        }
+        .input-area {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .input-area input {
+            flex: 1;
+            padding: 12px 18px;
+            border: 1px solid #ffd8a8;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            background: white;
+            outline: none;
+        }
+        .input-area input:focus {
+            border-color: #ff9800;
+            box-shadow: 0 0 0 3px rgba(255,152,0,0.2);
+        }
+        .input-area button {
+            background: #ff9800;
+            border: none;
+            padding: 0 20px;
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+        }
+        .input-area button:hover {
+            background: #e68900;
+            transform: scale(0.97);
+        }
+
+        .footer-note {
+            margin-top: 20px;
+            background: #fff4e8;
+            padding: 18px 20px 22px;
+            text-align: center;
+            border-top: 1px solid #ffecce;
+        }
+        .footer-note p {
+            font-size: 0.8rem;
+            color: #a15e2c;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            margin: 8px auto;
+            background: white;
+            padding: 8px;
+            border-radius: 20px;
+            display: inline-flex;
+        }
+        .link-row {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-top: 12px;
+        }
+        .link-row a {
+            color: #ff9800;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            background: white;
+            padding: 6px 18px;
+            border-radius: 40px;
+            transition: 0.2s;
+        }
+        .link-row a:hover {
+            background: #ff9800;
+            color: white;
+        }
+        .status-tip {
+            font-size: 0.7rem;
+            color: #b87a3a;
+            margin-top: 12px;
+        }
+
+        /* 视频模态框 */
+        .video-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+        .video-modal.active {
+            display: flex;
+        }
+        .video-container {
+            background: white;
+            width: 90%;
+            max-width: 800px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .video-container video, .video-container iframe {
+            width: 100%;
+            display: block;
+        }
+        .close-video {
+            background: #ff9800;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+            font-weight: bold;
+        }
+        .close-video:hover {
+            background: #e68900;
+        }
+
+        @media (max-width: 500px) {
+            body { padding: 12px; }
+            .digital-human { padding: 12px; }
+            .avatar-area { width: 70px; height: 70px; }
+            .avatar { font-size: 44px; }
+            .speech-bubble { font-size: 0.85rem; }
+            .quick-buttons button { font-size: 0.75rem; padding: 8px 6px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo">
+    <img src="worker.png" alt="会标" style="width: 100%; height: 100%; object-fit: cover; border-radius: 30px;">
+</div>
+        <h1>华山劳务·工友小灵通<br><span class="sub">华山劳务集团 · 贴心服务</span></h1>
+    </div>
+
+    <div class="digital-human">
+        <div class="avatar-area">
+           <div class="avatar" id="avatarEmoji">
+    <img src="数字人.png" alt="数字人" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+</div>
+            <div class="mouth" id="mouth"></div>
+        </div>
+        <div class="speech-bubble" id="bubble">
+            您好！我是工会小助手，请问有什么可以帮您？
+        </div>
+    </div>
+
+    <div class="quick-buttons">
+        <button onclick="askQuestion('介绍工会联合会')">🏢 工会全景</button>
+        <button onclick="askQuestion('入会流程')">📝 入会指南</button>
+        <button onclick="askQuestion('权益保障')">⚖️ 权益答疑</button>
+        <button onclick="openFeedback()">📢 申诉反馈</button>
+    </div>
+
+    <div class="chat-box">
+        <div class="chat-log" id="chatLog">
+            <div class="message bot">您好！我是工会小助手，请问有什么可以帮您？</div>
+        </div>
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="输入问题，例如：怎么入会" onkeypress="if(event.key==='Enter') ask()">
+            <button id="voiceBtn">🎤 语音</button>
+            <button onclick="ask()">发送 ➤</button>
+        </div>
+    </div>
+
+    <div class="footer-note">
+        <p>📱 扫码直达 入会申请 / 投诉建议</p>
+        <div id="qrcode"></div>
+        <div class="link-row">
+            <a href="#" onclick="openApply()">📄 在线入会申请</a>
+            <a href="#" onclick="openFeedback()">📢 投诉建议通道</a>
+        </div>
+        <div class="status-tip">✨ 支持语音交互 · 点击🎤允许麦克风 · 智能解答工会问题</div>
+    </div>
+</div>
+
+<div id="videoModal" class="video-modal">
+    <div class="video-container">
+        <div id="videoPlayer"></div>
+        <button class="close-video" onclick="closeVideo()">关闭视频</button>
+    </div>
+</div>
+
+<script>
+    // ======================= 内置知识库（权益保障包含多个政策链接） =======================
+    const knowledgeBase = [
+        { keywords: ["介绍工会联合会", "工会是什么", "工会介绍", "全景", "成立背景", "工会职能"], 
+          answer: "华山劳务集团农民工工会联合会成立于2020年，覆盖建筑、制造等行业的农民工3万余人。宗旨是维护农民工合法权益，提供技能培训、困难帮扶、法律咨询等服务。近年来推动产改政策落地，帮助300多名工友获得技能证书。" },
+        { keywords: ["会标", "logo", "标志"], 
+          answer: "工会会标由华山峰和双手托举组成，象征团结互助。您可以在页面左上角看到我们的徽章。" },
+        { keywords: ["入会流程", "怎么入会", "入会申请", "加入工会"], 
+          answer: "入会流程：1. 提供身份证和劳动合同；2. 填写线上申请表（点击下方「在线入会申请」）；3. 工会审核（3个工作日）；4. 发放会员证。全程免费，享受会员福利。" },
+        { keywords: ["权益保障", "工资拖欠", "工伤", "劳动法", "产改", "维权"], 
+          answer: `根据《劳动法》《工会法》，农民工享有同工同酬、工伤保险等权利。如遇工资拖欠、工伤纠纷，工会提供免费法律援助。产改政策包含技能补贴（最高2000元）。<br><br>
+          📚 <strong>相关政策文件与法律法规（点击链接查看）：</strong><br>
+          • <a href="http://www.gov.cn/zhengce/2020-12/30/content_5574935.htm" target="_blank">《保障农民工工资支付条例》</a><br>
+          • <a href="http://www.npc.gov.cn/npc/c30834/202012/5a6f3f4f2f1c4b7b8c9e5a6f7d8f9e0a.shtml" target="_blank">《中华人民共和国劳动合同法》</a><br>
+          • <a href="https://www.mohrss.gov.cn/SYrlzyhshbzb/ztzl/2023zt/nmgqybqy/" target="_blank">人社部 - 农民工权益保障专栏</a><br>
+          • <a href="http://www.acftu.org/" target="_blank">中华全国总工会官网</a><br>
+          • <a href="https://www.12333.gov.cn/" target="_blank">12333人力资源和社会保障服务平台</a><br>
+          • <a href="http://www.gov.cn/zhengce/2022-01/08/content_5666753.htm" target="_blank">《“十四五”就业促进规划》农民工相关章节</a>` },
+        { keywords: ["困难帮扶", "求助", "困难", "补助", "慰问金"], 
+          answer: "困难帮扶对象：因病因灾导致生活困难的农民工。申请流程：提交证明材料→工会核查→发放慰问金。请点击「投诉建议通道」，选择“困难帮扶”类型。" },
+        { keywords: ["申诉", "投诉", "建议", "反馈", "举报"], 
+          answer: "您可以通过下方二维码或「投诉建议通道」提交诉求。春节、五一、入学前重点时期优先处理，3个工作日内必有答复，形成闭环。" },
+        { keywords: ["你好", "您好", "在吗"], 
+          answer: "您好！我是工会小助手，随时为您服务。请问您想咨询入会、权益还是困难帮扶？" }
+    ];
+
+    let currentUtterance = null;
+    let mouthInterval = null;
+
+    // 辅助函数：去除HTML标签，用于语音朗读
+    function stripHtml(html) {
+        let tmp = document.createElement('div');
+        tmp.innerHTML = html;
+        return tmp.textContent || tmp.innerText || '';
+    }
+
+    function cleanText(str) {
+        return str.toLowerCase().replace(/[^\u4e00-\u9fa5a-z0-9]/g, '');
+    }
+
+    function matchAnswer(question) {
+        if (!question) return "请您再说一遍好吗？";
+        const cleanQ = cleanText(question);
+        let bestScore = 0;
+        let bestAnswer = "抱歉，我暂时不太明白。您可以试试问“入会流程”或“权益保障”，也可以点击「申诉反馈」联系我们。";
+        for (let item of knowledgeBase) {
+            let score = 0;
+            for (let kw of item.keywords) {
+                if (cleanQ.includes(cleanText(kw))) score++;
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                bestAnswer = item.answer;
+            }
+        }
+        if (bestScore === 0) return "您的问题我会记录反馈。请点击下方「投诉建议通道」提交详细诉求，工作人员会联系您。";
+        return bestAnswer;
+    }
+
+    function startMouthAnimation() {
+        const mouth = document.getElementById('mouth');
+        if (!mouth) return;
+        if (mouthInterval) clearInterval(mouthInterval);
+        let open = false;
+        mouthInterval = setInterval(() => {
+            mouth.style.height = open ? '6px' : '12px';
+            mouth.style.backgroundColor = open ? '#bf6f00' : '#ffa726';
+            open = !open;
+        }, 130);
+    }
+    function stopMouthAnimation() {
+        if (mouthInterval) { clearInterval(mouthInterval); mouthInterval = null; }
+        const mouth = document.getElementById('mouth');
+        if (mouth) { mouth.style.height = '6px'; mouth.style.backgroundColor = '#bf6f00'; }
+    }
+
+    function speakText(text) {
+        if (currentUtterance) window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'zh-CN';
+        utterance.rate = 0.9;
+        utterance.onstart = () => startMouthAnimation();
+        utterance.onend = () => stopMouthAnimation();
+        utterance.onerror = () => stopMouthAnimation();
+        window.speechSynthesis.speak(utterance);
+        currentUtterance = utterance;
+    }
+
+    function addMessage(text, isUser) {
+        const chatLog = document.getElementById('chatLog');
+        const div = document.createElement('div');
+        div.className = `message ${isUser ? 'user' : 'bot'}`;
+        if (isUser) {
+            div.innerText = text;
+        } else {
+            div.innerHTML = text;
+        }
+        chatLog.appendChild(div);
+        chatLog.scrollTop = chatLog.scrollHeight;
+        if (!isUser) {
+            const plainText = stripHtml(text);
+            document.getElementById('bubble').innerText = plainText;
+            speakText(plainText);
+        }
+    }
+
+    function ask() {
+        const input = document.getElementById('userInput');
+        const q = input.value.trim();
+        if (!q) return;
+        addMessage(q, true);
+        input.value = '';
+        const ans = matchAnswer(q);
+        addMessage(ans, false);
+    }
+
+    function askQuestion(topic) {
+        document.getElementById('userInput').value = topic;
+        ask();
+        if (topic === '介绍工会联合会') {
+            showVideo();
+        }
+        // 权益保障已经在答案中包含多个链接，无需额外跳转
+    }
+
+    // 工会全景视频（请将 intro.mp4 放在同目录）
+    function showVideo() {
+        const modal = document.getElementById('videoModal');
+        const playerDiv = document.getElementById('videoPlayer');
+        const videoHTML = `
+            <video controls autoplay style="width:100%; max-height:60vh;">
+                <source src="intro.mp4" type="video/mp4">
+                您的浏览器不支持 video 标签。
+            </video>
+        `;
+        playerDiv.innerHTML = videoHTML;
+        modal.classList.add('active');
+    }
+    function closeVideo() {
+        const modal = document.getElementById('videoModal');
+        const playerDiv = document.getElementById('videoPlayer');
+        modal.classList.remove('active');
+        playerDiv.innerHTML = '';
+    }
+
+    // 语音识别
+    function initSpeech() {
+        const voiceBtn = document.getElementById('voiceBtn');
+        if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+            voiceBtn.disabled = true;
+            voiceBtn.innerText = '🚫 不支持语音';
+            return;
+        }
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'zh-CN';
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        voiceBtn.addEventListener('click', () => {
+            recognition.start();
+            voiceBtn.innerHTML = '🎤 聆听中...';
+        });
+        recognition.onresult = (event) => {
+            const text = event.results[event.results.length-1][0].transcript;
+            document.getElementById('userInput').value = text;
+            voiceBtn.innerHTML = '🎤 语音';
+            ask();
+        };
+        recognition.onerror = () => {
+            voiceBtn.innerHTML = '🎤 语音';
+            addMessage('语音识别失败，请手动输入', false);
+        };
+        recognition.onend = () => { voiceBtn.innerHTML = '🎤 语音'; };
+    }
+
+     // 二维码与表单链接（请替换为你的真实问卷链接）
+    function generateQRCode() {
+        const guideUrl = "https://wj.qq.com/s2/14722586/union/";  // 替换为你的链接
+        const qrDiv = document.getElementById('qrcode');
+        if (typeof QRCode !== 'undefined') {
+            new QRCode(qrDiv, { text: guideUrl, width: 110, height: 110 });
+        } else {
+            qrDiv.innerText = "二维码加载失败，请使用下方链接";
+        }
+    }
+    function openApply() {
+        window.open("https://www.wjx.top/vm/OmuZIxw.aspx#", "_blank");
+        addMessage("入会申请表已打开，请填写。", false);
+    }
+    function openFeedback() {
+        window.open("https://www.wjx.top/vm/QSbc1na.aspx#", "_blank");
+        addMessage("投诉建议通道已打开，请填写您的诉求，我们会尽快处理。", false);
+    }
+
+    window.ask = ask;
+    window.askQuestion = askQuestion;
+    window.openApply = openApply;
+    window.openFeedback = openFeedback;
+    window.closeVideo = closeVideo;
+
+    window.onload = () => {
+        initSpeech();
+        generateQRCode();
+        // 没有眨眼动画初始化
+        setTimeout(() => {
+            addMessage("👋 您可以打字或语音提问，例如：“怎么入会”或“工资拖欠”。", false);
+        }, 800);
+    };
+</script>
+</body>
+</html>
